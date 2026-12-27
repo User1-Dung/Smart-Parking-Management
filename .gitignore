@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# SQLite database
+parking.db
+parking.db-shm
+parking.db-wal
+
+# Environment variables
+.env
+.env.*
+
+# Logs
+npm-debug.log*

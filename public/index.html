@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Parking Management - Website mô phỏng quản lý bãi đỗ xe">
+  <title>Smart Parking Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login-screen" id="login-screen">
+    <form class="modal form-grid" id="login-form">
+      <h2>Đăng nhập ParkSmart</h2>
+      <label>Tên đăng nhập<input id="login-username" type="text" autocomplete="username" required></label>
+      <label>Mật khẩu<input id="login-password" type="password" autocomplete="current-password" maxlength="100" required></label>
+      <button class="button button-primary" id="login-submit" type="submit">Đăng nhập</button>
+      <p class="form-message" id="login-message" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div><strong>ParkSmart</strong><small>Management System</small></div>
+      </div>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-link active" type="button" data-view="dashboard"><span>▦</span> Tổng quan</button>
+        <button class="nav-link" type="button" data-view="parking"><span>▤</span> Sơ đồ bãi xe</button>
+        <button class="nav-link" type="button" data-view="vehicles"><span>⇄</span> Quản lý xe</button>
+        <button class="nav-link" type="button" data-view="history"><span>◷</span> Lịch sử</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PARKING LOT CONTROL</p>
+          <h1 id="page-title">Tổng quan</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="status-dot" id="status-dot"></span><span id="connection-status">Hệ thống đang kết nối SQLite</span>
+          <span id="user-label"></span>
+          <button class="button button-light" id="logout" type="button">Đăng xuất</button>
+          <button class="button button-light manager-only hidden" id="reset-demo" type="button" title="Xóa toàn bộ dữ liệu hiện tại">Đặt lại dữ liệu</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-row">
+          <div><h2 id="welcome-title">Xin chào!</h2><p>Theo dõi tình trạng bãi đỗ xe (lưu trữ trên SQLite).</p></div>
+          <div class="date-chip" id="today-label"></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon blue">▤</div><p>Tổng số chỗ</p><strong id="stat-total">10</strong><small>Sức chứa bãi xe</small></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><p>Chỗ còn trống</p><strong id="stat-available">10</strong><small>Có thể tiếp nhận xe</small></article>
+          <article class="stat-card"><div class="stat-icon orange">▣</div><p>Đang sử dụng</p><strong id="stat-occupied">0</strong><small>Xe đang trong bãi</small></article>
+          <article class="stat-card"><div class="stat-icon purple">₫</div><p>Doanh thu hôm nay</p><strong id="stat-revenue">0 ₫</strong><small>Từ các lượt đã thanh toán</small></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Tình trạng vị trí đỗ</h3><p>Tổng quan <span class="total-slots">10</span> vị trí trong bãi</p></div><button class="text-button" type="button" data-go="parking">Xem sơ đồ →</button></div>
+            <div class="mini-parking-grid" id="dashboard-slots"></div>
+            <div class="legend"><span><i class="legend-dot available"></i> Trống</span><span><i class="legend-dot occupied"></i> Đang có xe</span></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Hoạt động gần đây</h3><p>Các lượt xe mới nhất</p></div><button class="text-button" type="button" data-go="history">Xem lịch sử →</button></div>
+            <div id="recent-activity" class="activity-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-parking">
+        <div class="section-intro"><div><h2>Sơ đồ bãi đỗ xe</h2><p>Chọn một vị trí để xem trạng thái. Vị trí màu xanh đang trống, màu cam đang có xe.</p></div></div>
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Khu vực A</h3><p><span class="total-slots">10</span> vị trí đỗ xe mô phỏng</p></div><div class="legend"><span><i class="legend-dot available"></i> Trống</span><span><i class="legend-dot occupied"></i> Đang có xe</span></div></div>
+          <div class="parking-grid" id="parking-grid"></div>
+        </div>
+        <div class="panel slot-detail" id="slot-detail"><h3>Thông tin vị trí</h3><p>Chọn một vị trí trên sơ đồ để xem chi tiết.</p></div>
+      </section>
+
+      <section class="view" id="view-vehicles">
+        <div class="section-intro"><div><h2>Quản lý xe</h2><p>Ghi nhận xe vào bãi và xử lý xe khi rời bãi.</p></div></div>
+        <div class="content-grid vehicle-layout">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Ghi nhận xe vào</h3><p>Nhập thông tin phương tiện</p></div></div>
+            <form id="entry-form" class="form-grid">
+              <label>Biển số xe<input id="plate-input" type="text" maxlength="15" placeholder="Ví dụ: 30A-123.45" required></label>
+              <label>Loại phương tiện<select id="type-input"><option value="Xe máy">Xe máy</option><option value="Ô tô">Ô tô</option></select></label>
+              <label>Vị trí đỗ<select id="slot-input" required></select></label>
+              <button class="button button-primary" id="entry-submit" type="submit">＋ Xác nhận xe vào</button>
+              <p class="form-message" id="entry-message" aria-live="polite"></p>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Quy định phí mô phỏng</h3><p>Mức phí cố định theo loại xe</p></div></div>
+            <div class="fee-row"><span>Xe máy</span><strong data-rate="Xe máy">—</strong></div>
+            <div class="fee-row"><span>Ô tô</span><strong data-rate="Ô tô">—</strong></div>
+            <p class="muted-note">Thời gian được làm tròn lên theo giờ, tối thiểu 1 giờ. Đây là mức phí giả định phục vụ bài tập, không phải biểu phí thực tế.</p>
+          </article>
+        </div>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><h3>Xe đang gửi</h3><p id="active-count-label">0 phương tiện</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Biển số</th><th>Loại xe</th><th>Vị trí</th><th>Thời gian vào</th><th>Thao tác</th></tr></thead><tbody id="active-vehicles"></tbody></table></div>
+          <div class="empty-state hidden" id="active-empty">Hiện chưa có xe nào trong bãi.</div>
+        </article>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="section-intro"><div><h2>Lịch sử gửi xe</h2><p>Danh sách các lượt xe đã hoàn tất và phí đã tính.</p></div></div>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><h3>Lịch sử giao dịch</h3><p id="history-count-label">0 lượt gửi</p></div><button class="button button-light manager-only hidden" id="clear-history" type="button">Xóa lịch sử</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Biển số</th><th>Loại xe</th><th>Vị trí</th><th>Giờ vào</th><th>Giờ ra</th><th>Thời lượng</th><th>Phí</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+          <div class="empty-state hidden" id="history-empty">Chưa có lượt gửi xe hoàn tất.</div>
+        </article>
+      </section>
+
+      <footer class="footer">Smart Parking Management · Student Foundation Project · Node.js &amp; SQLite version</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="modal" tabindex="-1">
+      <button class="modal-close" id="close-modal" type="button" aria-label="Đóng">×</button>
+      <p class="eyebrow">VEHICLE CHECK-OUT</p>
+      <h2 id="exit-title">Xác nhận xe ra</h2>
+      <div id="exit-summary" class="exit-summary"></div>
+      <div class="modal-actions"><button class="button button-light" id="cancel-exit" type="button">Hủy</button><button class="button button-primary" id="confirm-exit" type="button">Xác nhận và tính phí</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/script.js"></script>
+</body>
+</html>
